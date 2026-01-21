@@ -7,45 +7,122 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-        body { font-family: 'JetBrains+Mono', monospace; transition: background-color 0.05s; }
-        .dot-dash { letter-spacing: 0.15em; }
-        .signal-glow { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+        
+        :root {
+            --signal-color: #818cf8; /* Indigo 400 */
+        }
+
+        body { 
+            font-family: 'JetBrains+Mono', monospace; 
+            transition: background-color 0.3s ease;
+            background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+        }
+
+        /* Glassmorphism Card */
+        .studio-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* The Signal Lamp Glow */
+        .lamp-active {
+            background-color: var(--signal-color) !important;
+            box-shadow: 0 0 20px var(--signal-color), 0 0 60px var(--signal-color);
+            transform: scale(1.1);
+        }
+
+        /* Smooth text output appearance */
+        #morseOutput {
+            transition: all 0.2s ease;
+            text-shadow: 0 0 8px rgba(129, 140, 248, 0.3);
+        }
+
+        /* Custom Scrollbar for Textarea */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        /* Button Press Animation */
+        .btn-active:active {
+            transform: translateY(2px);
+        }
+
+        /* Letter Spacing for Morse */
+        .dot-dash { 
+            letter-spacing: 0.2em; 
+            line-height: 1.6;
+        }
+
+        /* Scanning Animation for the Lamp */
+        @keyframes pulse-border {
+            0% { border-color: rgba(99, 102, 241, 0.2); }
+            50% { border-color: rgba(99, 102, 241, 0.5); }
+            100% { border-color: rgba(99, 102, 241, 0.2); }
+        }
+        .lamp-housing {
+            animation: pulse-border 2s infinite ease-in-out;
+        }
     </style>
 </head>
-<body id="bodyBg" class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-6">
+<body id="bodyBg" class="text-slate-100 min-h-screen flex items-center justify-center p-4">
 
-    <div class="max-w-2xl w-full bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-8 relative overflow-hidden">
+    <div class="max-w-2xl w-full studio-card rounded-3xl p-8 relative overflow-hidden">
         
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-indigo-400">Morse Studio</h1>
-            <div id="lamp" class="w-12 h-12 rounded-full border-4 border-slate-700 bg-slate-900 transition-all duration-75"></div>
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-cyan-400">
+                    Morse Studio
+                </h1>
+                <p class="text-slate-500 text-xs mt-1">SIGNAL GENERATOR V2.0</p>
+            </div>
+            
+            <div class="text-right">
+                <div id="lamp" class="w-14 h-14 rounded-full border-4 border-slate-700 bg-slate-900 transition-all duration-75 lamp-housing"></div>
+            </div>
         </div>
 
-        <div class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-slate-500 mb-2 uppercase tracking-wider">Input (Text or Morse)</label>
-                <textarea id="textInput" placeholder="Type text or Morse (.-.)..." 
-                    class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all resize-none h-28"></textarea>
+        <div class="space-y-6">
+            <div class="relative group">
+                <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-[0.2em]">Input Console</label>
+                <textarea id="textInput" placeholder="Enter text or Morse code..." 
+                    class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-5 text-lg focus:border-indigo-500 focus:outline-none transition-all resize-none h-32"></textarea>
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-slate-500 mb-2 uppercase tracking-wider">Translation</label>
-                <div id="morseOutput" class="w-full bg-slate-950 border border-indigo-900/30 rounded-lg p-4 text-2xl font-bold text-indigo-300 min-h-[80px] break-words dot-dash">
+                <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-[0.2em]">Translation</label>
+                <div id="morseOutput" class="w-full bg-slate-950/80 border border-indigo-500/20 rounded-xl p-6 text-2xl font-bold text-indigo-300 min-h-[100px] break-words dot-dash">
                     .... . .-.. .-.. ---
                 </div>
             </div>
 
-            <div class="flex gap-4 pt-4">
-                <button id="playBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
-                    Transmit Signal
+            <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                <button id="playBtn" class="flex-[2] btn-active bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-3 shadow-lg shadow-indigo-900/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12 7-12 7z" />
+                    </svg>
+                    TRANSMIT SIGNAL
                 </button>
-                <button id="copyBtn" class="px-6 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition-colors">
-                    Copy
+                <button id="copyBtn" class="flex-1 btn-active bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 rounded-xl transition-all">
+                    COPY
                 </button>
             </div>
-            <p class="text-xs text-slate-500 italic text-center">Tip: Use spaces between Morse letters and '/' or double spaces between words.</p>
+            
+            <div class="bg-slate-900/40 rounded-lg p-3 border border-slate-800">
+                <p class="text-[10px] text-slate-500 text-center leading-relaxed">
+                    <span class="text-indigo-400">PRO TIP:</span> Use <b class="text-slate-300">/</b> for word spacing. 
+                    The system auto-detects English vs Morse input.
+                </p>
+            </div>
         </div>
     </div>
+
+    
 
     <script>
         const morseMap = {
@@ -56,23 +133,17 @@
             '6': '-....', '7': '--...', '8': '---..', '9': '----.', '0': '-----', ' ': '/'
         };
 
-        // Create the Reverse Map for Morse to English
         const reverseMorseMap = Object.fromEntries(Object.entries(morseMap).map(([k, v]) => [v, k]));
 
         const textInput = document.getElementById('textInput');
         const morseOutput = document.getElementById('morseOutput');
         const lamp = document.getElementById('lamp');
-        const bodyBg = document.getElementById('bodyBg');
 
         textInput.addEventListener('input', (e) => {
             const input = e.target.value.trim().toUpperCase();
-            
-            // Logic: If input starts with . or - or contains only Morse characters, treat as Morse
             const isMorse = /^[.\-\s\/]+$/.test(input);
 
             if (isMorse && input !== "") {
-                // Convert Morse to English
-                // Split by / (words) and then by space (letters)
                 const decoded = input.split('/')
                     .map(word => word.trim().split(' ')
                         .map(symbol => reverseMorseMap[symbol] || '?')
@@ -80,7 +151,6 @@
                     ).join(' ');
                 morseOutput.textContent = decoded;
             } else {
-                // Convert English to Morse
                 const encoded = input.split('').map(char => morseMap[char] || '').join(' ');
                 morseOutput.textContent = encoded || '.... . .-.. .-.. ---';
             }
@@ -90,19 +160,13 @@
 
         function toggleVisuals(isOn) {
             if (isOn) {
-                lamp.classList.replace('bg-slate-900', 'bg-indigo-400');
-                lamp.classList.add('signal-glow');
-                bodyBg.style.backgroundColor = '#1e293b'; 
+                lamp.classList.add('lamp-active');
             } else {
-                lamp.classList.replace('bg-indigo-400', 'bg-slate-900');
-                lamp.classList.remove('signal-glow');
-                bodyBg.style.backgroundColor = '#0f172a';
+                lamp.classList.remove('lamp-active');
             }
         }
 
         async function playMorse(morseText) {
-            // If the output is actually English text (because we converted from Morse), 
-            // we need to re-encode it to dots and dashes to "play" it.
             let signalString = morseText;
             if (!/^[.\-\s\/]+$/.test(morseText)) {
                 signalString = morseText.toUpperCase().split('').map(char => morseMap[char] || '').join(' ');
@@ -116,8 +180,11 @@
                     const duration = (symbol === '.') ? dot : dash;
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
-                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    
+                    osc.connect(gain); 
+                    gain.connect(audioCtx.destination);
                     osc.frequency.value = 600;
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
                     
                     toggleVisuals(true);
                     osc.start();
@@ -138,8 +205,11 @@
             playMorse(morseOutput.textContent);
         });
 
-        document.getElementById('copyBtn').addEventListener('click', () => {
+        document.getElementById('copyBtn').addEventListener('click', (e) => {
             navigator.clipboard.writeText(morseOutput.textContent);
+            const originalText = e.target.innerText;
+            e.target.innerText = "COPIED!";
+            setTimeout(() => e.target.innerText = originalText, 1500);
         });
     </script>
 </body>
